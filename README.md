@@ -28,4 +28,4 @@ Open http://localhost:3000, create an account, and add suppliers and products.
 | PUT/DELETE | /api/products/:id | Update / delete a product |
 
 SCREEN SHOTS 
-https://github.com/Ravana0/supplier-managment-system/issues/2#issue-6823422213
+"https://github.com/user-attachments/assets/956e5c19-ecb0-4b90-bc3c-17a8e81c7091" />
