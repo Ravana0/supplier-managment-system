@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supplier Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f3;--panel:#fff;--ink:#17252d;--muted:#5d6e78;--line:#d5dce1;--accent:#0f5c7a;--accent-ink:#fff;--danger:#b3261e;--ok:#1d7a4b;--sel:#e3eff4}
+@media (prefers-color-scheme:dark){:root{--bg:#10181d;--panel:#18232a;--ink:#e6edf0;--muted:#92a3ad;--line:#2a3a44;--accent:#4fb3d9;--accent-ink:#06222d;--danger:#ff8a80;--ok:#6fd39b;--sel:#1f3440}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Public Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:4px;padding:8px 14px;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--line)}
+.btn.sm{padding:4px 10px;font-size:13px}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.err{color:var(--danger);min-height:1.3em;margin:10px 0 0;font-size:14px}
+.hidden{display:none!important}
+
+/* auth */
+#auth{min-height:100%;display:grid;grid-template-columns:1fr 1fr}
+.brand{background:var(--accent);color:var(--accent-ink);padding:48px;display:flex;flex-direction:column;justify-content:flex-end}
+.brand h1{font-size:44px;line-height:1.05;margin:0 0 12px;letter-spacing:-.02em;max-width:12ch}
+.brand p{margin:0;max-width:34ch;opacity:.9}
+.authbox{display:flex;align-items:center;justify-content:center;padding:32px}
+.authbox form{width:100%;max-width:340px}
+.authbox h2{margin:0 0 4px}
+.switch{margin-top:16px;color:var(--muted);font-size:14px}
+.switch button{background:none;border:0;color:var(--accent);font-weight:600;cursor:pointer;padding:0}
+@media(max-width:760px){#auth{grid-template-columns:1fr}.brand{padding:28px}.brand h1{font-size:30px}}
+
+/* app */
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+header strong{font-size:17px}
+header span{color:var(--muted);margin-right:12px;font-size:14px}
+main{display:grid;grid-template-columns:340px 1fr;height:calc(100vh - 57px)}
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.aside-top{padding:14px;border-bottom:1px solid var(--line);display:flex;gap:8px}
+#list{overflow:auto;flex:1}
+.item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 16px;cursor:pointer}
+.item:hover{background:var(--bg)}
+.item.sel{background:var(--sel);box-shadow:inset 3px 0 var(--accent)}
+.item b{display:block}
+.item small{color:var(--muted)}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:10px;padding:1px 8px;margin-left:6px;color:var(--ok)}
+.tag.off{color:var(--muted)}
+#detail{overflow:auto;padding:28px 32px}
+.empty{color:var(--muted);max-width:42ch;margin:12vh auto;text-align:center}
+.dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.dhead h2{margin:0 0 4px;font-size:26px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:20px 0 28px;padding:16px 0;border-block:1px solid var(--line)}
+.facts dt{font-size:13px;color:var(--muted)}
+.facts dd{margin:2px 0 0;font-weight:500;overflow-wrap:anywhere}
+.row{display:flex;gap:8px}
+.prodhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.prodhead h3{margin:0}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line)}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.act{white-space:nowrap;text-align:right}
+dialog{border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:22px;width:min(440px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:0 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+@media(max-width:760px){main{grid-template-columns:1fr;height:auto}aside{max-height:42vh}#detail{padding:20px 16px}}
+</style>
+</head>
+<body>
+
+<section id="auth" class="hidden">
+  <div class="brand">
+    <h1>Know who supplies what.</h1>
+    <p>Keep supplier contacts and the products they provide in one place.</p>
+  </div>
+  <div class="authbox">
+    <form id="authForm" novalidate>
+      <h2 id="authTitle">Log in</h2>
+      <div id="nameWrap" class="hidden"><label for="aName">Your name</label><input id="aName" autocomplete="name"></div>
+      <label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email">
+      <label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password">
+      <p class="err" id="authErr" role="alert"></p>
+      <button class="btn" style="width:100%;margin-top:8px" id="authBtn">Log in</button>
+      <p class="switch"><span id="swText">No account yet?</span> <button type="button" id="swBtn">Create an account</button></p>
+    </form>
+  </div>
+</section>
+
+<section id="app" class="hidden">
+  <header>
+    <strong>Supplier Management</strong>
+    <div><span id="who"></span><button class="btn ghost sm" id="logout">Log out</button></div>
+  </header>
+  <main>
+    <aside>
+      <div class="aside-top">
+        <input id="search" type="search" placeholder="Search suppliers" aria-label="Search suppliers">
+        <button class="btn" id="addSup">Add supplier</button>
+      </div>
+      <div id="list"></div>
+    </aside>
+    <div id="detail"></div>
+  </main>
+</section>
+
+<dialog id="supDlg"><form method="dialog" id="supForm" novalidate>
+  <h3 id="supTitle">Add supplier</h3>
+  <label for="sName">Company name</label><input id="sName">
+  <div class="two">
+    <div><label for="sContact">Contact person</label><input id="sContact"></div>
+    <div><label for="sPhone">Phone</label><input id="sPhone"></div>
+  </div>
+  <label for="sEmail">Email</label><input id="sEmail" type="email">
+  <label for="sAddr">Address</label><textarea id="sAddr" rows="2"></textarea>
+  <label for="sStatus">Status</label>
+  <select id="sStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select>
+  <p class="err" id="supErr" role="alert"></p>
+  <div class="actions"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save supplier</button></div>
+</form></dialog>
+
+<dialog id="prodDlg"><form method="dialog" id="prodForm" novalidate>
+  <h3 id="prodTitle">Add product</h3>
+  <label for="pName">Product name</label><input id="pName">
+  <div class="two">
+    <div><label for="pSku">SKU</label><input id="pSku"></div>
+    <div><label for="pStock">Stock</label><input id="pStock" type="number" min="0" step="1" value="0"></div>
+  </div>
+  <label for="pPrice">Unit price</label><input id="pPrice" type="number" min="0" step="0.01" value="0">
+  <label for="pDesc">Description</label><textarea id="pDesc" rows="2"></textarea>
+  <p class="err" id="prodErr" role="alert"></p>
+  <div class="actions"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save product</button></div>
+</form></dialog>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const state = { suppliers: [], selected: null, products: [], editSup: null, editProd: null, mode: 'login' };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = (n) => Number(n).toLocaleString(undefined, { style: 'currency', currency: 'USD' });
+
+async function api(path, method = 'GET', body) {
+  const token = localStorage.getItem('token');
+  const res = await fetch('/api' + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (res.status === 401 && !path.startsWith('/auth/login')) { logout(); throw new Error('Your session ended. Log in again.'); }
+  if (res.status === 204) return null;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Something went wrong');
+  return data;
+}
+
+/* ---------- auth ---------- */
+function setMode(m) {
+  state.mode = m;
+  const reg = m === 'register';
+  $('#authTitle').textContent = reg ? 'Create your account' : 'Log in';
+  $('#authBtn').textContent = reg ? 'Create account' : 'Log in';
+  $('#nameWrap').classList.toggle('hidden', !reg);
+  $('#swText').textContent = reg ? 'Already have an account?' : 'No account yet?';
+  $('#swBtn').textContent = reg ? 'Log in' : 'Create an account';
+  $('#aPass').autocomplete = reg ? 'new-password' : 'current-password';
+  $('#authErr').textContent = '';
+}
+$('#swBtn').onclick = () => setMode(state.mode === 'login' ? 'register' : 'login');
+$('#authForm').onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const body = { email: $('#aEmail').value, password: $('#aPass').value };
+    if (state.mode === 'register') body.name = $('#aName').value;
+    const r = await api('/auth/' + state.mode, 'POST', body);
+    localStorage.setItem('token', r.token);
+    localStorage.setItem('user', JSON.stringify(r.user));
+    $('#aPass').value = '';
+    showApp();
+  } catch (err) { $('#authErr').textContent = err.message; }
+};
+function logout() {
+  localStorage.removeItem('token'); localStorage.removeItem('user');
+  Object.assign(state, { suppliers: [], selected: null, products: [] });
+  $('#app').classList.add('hidden'); $('#auth').classList.remove('hidden'); setMode('login');
+}
+$('#logout').onclick = logout;
+
+function showApp() {
+  const u = JSON.parse(localStorage.getItem('user') || '{}');
+  $('#who').textContent = u.name || '';
+  $('#auth').classList.add('hidden'); $('#app').classList.remove('hidden');
+  loadSuppliers();
+}
+
+/* ---------- suppliers ---------- */
+async function loadSuppliers() {
+  state.suppliers = await api('/suppliers?q=' + encodeURIComponent($('#search').value));
+  renderList(); renderDetail();
+}
+function renderList() {
+  $('#list').innerHTML = state.suppliers.length ? state.suppliers.map((s) => `
+    <button class="item ${s.id === state.selected ? 'sel' : ''}" data-id="${s.id}">
+      <b>${esc(s.name)}<span class="tag ${s.status === 'inactive' ? 'off' : ''}">${s.status}</span></b>
+      <small>${s.product_count} product${s.product_count === 1 ? '' : 's'}${s.contact_person ? ' · ' + esc(s.contact_person) : ''}</small>
+    </button>`).join('')
+    : '<p class="empty" style="margin:40px 16px">No suppliers found. Add your first supplier to get started.</p>';
+}
+$('#list').onclick = (e) => {
+  const b = e.target.closest('.item'); if (!b) return;
+  select(b.dataset.id);
+};
+let searchT;
+$('#search').oninput = () => { clearTimeout(searchT); searchT = setTimeout(loadSuppliers, 250); };
+
+async function select(id) {
+  state.selected = id;
+  state.products = await api(`/suppliers/${id}/products`);
+  renderList(); renderDetail();
+}
+function renderDetail() {
+  const s = state.suppliers.find((x) => x.id === state.selected);
+  if (!s) { $('#detail').innerHTML = '<p class="empty">Select a supplier to see their details and products.</p>'; return; }
+  $('#detail').innerHTML = `
+    <div class="dhead">
+      <div><h2>${esc(s.name)}</h2><span class="tag ${s.status === 'inactive' ? 'off' : ''}" style="margin:0">${s.status}</span></div>
+      <div class="row"><button class="btn ghost" id="editSup">Edit supplier</button><button class="btn danger" id="delSup">Delete supplier</button></div>
+    </div>
+    <dl class="facts">
+      <div><dt>Contact</dt><dd>${esc(s.contact_person) || '–'}</dd></div>
+      <div><dt>Email</dt><dd>${esc(s.email) || '–'}</dd></div>
+      <div><dt>Phone</dt><dd>${esc(s.phone) || '–'}</dd></div>
+      <div><dt>Address</dt><dd>${esc(s.address) || '–'}</dd></div>
+    </dl>
+    <div class="prodhead"><h3>Products</h3><button class="btn" id="addProd">Add product</button></div>
+    ${state.products.length ? `<div class="tablewrap"><table>
+      <thead><tr><th>Product</th><th>SKU</th><th class="num">Price</th><th class="num">Stock</th><th></th></tr></thead>
+      <tbody>${state.products.map((p) => `<tr>
+        <td><b>${esc(p.name)}</b>${p.description ? `<br><small style="color:var(--muted)">${esc(p.description)}</small>` : ''}</td>
+        <td>${esc(p.sku) || '–'}</td><td class="num">${money(p.price)}</td><td class="num">${p.stock}</td>
+        <td class="act"><button class="btn ghost sm" data-edit="${p.id}">Edit</button> <button class="btn danger sm" data-del="${p.id}">Delete</button></td>
+      </tr>`).join('')}</tbody></table></div>`
+      : '<p class="empty" style="margin:30px 0;text-align:left">This supplier has no products yet. Add the first one.</p>'}`;
+  $('#editSup').onclick = () => openSup(s);
+  $('#delSup').onclick = async () => {
+    if (!confirm(`Delete ${s.name} and all of its products?`)) return;
+    await api('/suppliers/' + s.id, 'DELETE'); state.selected = null; loadSuppliers();
+  };
+  $('#addProd').onclick = () => openProd(null);
+  $('#detail').querySelectorAll('[data-edit]').forEach((b) => b.onclick = () => openProd(state.products.find((p) => p.id == b.dataset.edit)));
+  $('#detail').querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => {
+    if (!confirm('Delete this product?')) return;
+    await api('/products/' + b.dataset.del, 'DELETE'); await refreshAfterProduct();
+  });
+}
+async function refreshAfterProduct() {
+  await loadSuppliers();
+  if (state.selected) state.products = await api(`/suppliers/${state.selected}/products`);
+  renderDetail();
+}
+
+document.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => b.closest('dialog').close());
+
+function openSup(s) {
+  state.editSup = s;
+  $('#supTitle').textContent = s ? 'Edit supplier' : 'Add supplier';
+  $('#sName').value = s?.name || ''; $('#sContact').value = s?.contact_person || '';
+  $('#sPhone').value = s?.phone || ''; $('#sEmail').value = s?.email || '';
+  $('#sAddr').value = s?.address || ''; $('#sStatus').value = s?.status || 'active';
+  $('#supErr').textContent = ''; $('#supDlg').showModal();
+}
+$('#addSup').onclick = () => openSup(null);
+$('#supForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const body = { name: $('#sName').value, contact_person: $('#sContact').value, phone: $('#sPhone').value,
+    email: $('#sEmail').value, address: $('#sAddr').value, status: $('#sStatus').value };
+  try {
+    const saved = state.editSup ? await api('/suppliers/' + state.editSup.id, 'PUT', body) : await api('/suppliers', 'POST', body);
+    $('#supDlg').close(); state.selected = saved.id; await loadSuppliers(); select(saved.id);
+  } catch (err) { $('#supErr').textContent = err.message; }
+};
+
+/* ---------- products ---------- */
+function openProd(p) {
+  state.editProd = p;
+  $('#prodTitle').textContent = p ? 'Edit product' : 'Add product';
+  $('#pName').value = p?.name || ''; $('#pSku').value = p?.sku || '';
+  $('#pPrice').value = p?.price ?? 0; $('#pStock').value = p?.stock ?? 0; $('#pDesc').value = p?.description || '';
+  $('#prodErr').textContent = ''; $('#prodDlg').showModal();
+}
+$('#prodForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const body = { name: $('#pName').value, sku: $('#pSku').value, price: $('#pPrice').value,
+    stock: $('#pStock').value, description: $('#pDesc').value };
+  try {
+    if (state.editProd) await api('/products/' + state.editProd.id, 'PUT', body);
+    else await api(`/suppliers/${state.selected}/products`, 'POST', body);
+    $('#prodDlg').close(); await refreshAfterProduct();
+  } catch (err) { $('#prodErr').textContent = err.message; }
+};
+
+/* ---------- boot ---------- */
+(async () => {
+  if (!localStorage.getItem('token')) { $('#auth').classList.remove('hidden'); return; }
+  try { await api('/auth/me'); showApp(); } catch { logout(); }
+})();
+</script>
+</body>
+</html>
